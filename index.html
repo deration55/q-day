@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" as="image" href="noon.png" fetchpriority="low"><title>Q-DAY · 十二点以前</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Q-DAY · 十二点以前</title>
 <style>
 @font-face{font-family:ink;src:url(hand.woff2);font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF,U+2010-202F}
 :root{--blue:#193559;--red:#aa3c25;--paper:#fff1df;--line:#a59f95}
@@ -21,7 +21,7 @@ body,header>span,.num,.px,.big,.lbl,.chip,.pair span:last-child,.link small{font
 .cover{padding-block:5svh 3svh}.cover+figure,.result figure{aspect-ratio:1.36;background-size:339% 304%}
 main{display:flex;flex-direction:column}main>section{flex:1;display:flex;flex-direction:column}main>section>.go{margin-top:auto}main>section>p:last-of-type{margin-bottom:16px}
 .answers{margin-top:auto;padding-top:9px}.choices{display:flex;margin-inline:-5%;align-items:start}.choices .answer{width:33.333%;display:block;padding:0;text-align:center;border:0;font-size:clamp(16px,4.9vw,20px)}.choices .answer:before,.talk .answer:before{display:none}
-.object{display:block;width:95%;margin:0 auto 7px;aspect-ratio:1;background:url(items.png) no-repeat;background-size:300% 300%;mix-blend-mode:darken;mask-image:radial-gradient(ellipse 64% 64%,black 75%,transparent 99%)}
+.object{display:block;width:95%;margin:0 auto 7px;aspect-ratio:1;background:url(items.webp) no-repeat;background-size:300% 300%;mix-blend-mode:darken;mask-image:radial-gradient(ellipse 64% 64%,black 75%,transparent 99%)}
 .choices .answer small{font-size:clamp(14px,3.8vw,17px);line-height:1.4}.choices .answer span{color:var(--red)}.choices button:hover .object{translate:0 -4px}
 .talk .answer,.result .me{display:block;width:fit-content;max-width:94%;margin:0 0 10px auto;padding:9px 14px;border:1.5px solid #28466f;border-radius:18px 17px 4px 19px;background:#dce6ef;color:#1e3b63;text-align:left}
 .talk .answer:nth-child(odd){transform:rotate(-.45deg)}.talk .answer:hover{background:#fff9ef;color:var(--red)}
@@ -31,17 +31,17 @@ dialog figure{aspect-ratio:2.9;background-size:303% 570%;margin-bottom:14px}dial
 @media(max-width:360px){.choices .answer{font-size:16px}.cover{padding-top:3svh}.result .go{margin-bottom:0}}
 
 #book{margin:0 auto;inset:0;max-height:100dvh;height:100dvh;padding-bottom:calc(25px + env(safe-area-inset-bottom))}
-.object.trade{background-image:url(trade.png);background-size:300% 330%;aspect-ratio:1.1}
-figure.pay{background-image:url(trade.png);background-size:100% auto;background-position:center bottom;aspect-ratio:2.58}
+.object.trade{background-image:url(trade.webp);background-size:300% 330%;aspect-ratio:1.1}
+figure.pay{background-image:url(trade.webp);background-size:100% auto;background-position:center bottom;aspect-ratio:2.58}
 main:has(.trade) .chartcard small:last-child{font-size:16px}
 main:has(.trade) .spark{max-height:46px}
 main:has(.trade) figure{aspect-ratio:1.85;background-size:303% 362%}
 main:has(.trade) section>h3{margin-block:7px 0}
 .answer.single{display:block;text-align:center;width:fit-content;padding:6px 18px;border-bottom:2px solid}.answer.single:before{display:none}
-main .moment{background-image:url(noon.png);background-size:304% 203%;aspect-ratio:2/3;clip-path:none}
+main .moment{background-image:url(noon.webp);background-size:304% 203%;aspect-ratio:2/3;clip-path:none}
 .video .go{margin:3px auto}.video h2{font-size:25px}.video p{font-size:17px}
 .end .summary{align-self:center;color:var(--red);margin-bottom:18px}.end h1,.end section>p:first-of-type{text-align:center}.end h1{font-size:33px}
-.choices button:nth-child(2) .trade[style*="41%"]{background-image:url(items.png);background-position:100% 0!important;background-size:300% 300%;aspect-ratio:1.1}
+.choices button:nth-child(2) .trade[style*="41%"]{background-image:url(items.webp);background-position:100% 0!important;background-size:300% 300%;aspect-ratio:1.1}
 @media(max-aspect-ratio:1/2){.video section,.end section{padding-top:3vh}}
 </style><body><main id="view"></main><dialog id="book"></dialog><div id="banners" hidden></div><script>
 const $=s=>document.querySelector(s),view=$('#view'),book=$('#book'),ic=()=>'',tok=()=>'';
@@ -208,7 +208,7 @@ function init(){
  S.plan=N;$('#banners').innerHTML='';intro()}
 const value=()=>S.eth*S.price+S.usdq*S.peg+S.ex+S.bank+S.qv+S.cash+S.frozen+S.lent
 const actOf=t=>t<'09:20'?1:t<'10:30'?2:t<'11:20'?3:4
-const art=i=>'<figure role="img" aria-label="'+['咖啡馆开门','手机响了','老板群','妈妈的消息','收银台','交易所停提','家里来电','行情下跌','陌生短信','进货的钱','失衡的硬币','客服来电','王阿姨和妈妈','柜台排队','匿名来电','反诈中心','妈妈在等','临近中午','妈妈来送汤','趴在桌上的林晚','陪着妈妈','门前歇脚','落下的卷帘门','房租信封','猫和咖啡','窗外的列车','打电话'][i]+'" style="background-image:url('+Math.floor(i/9)+'.png);background-position:'+([.2,50,99.8][i%3])+'% '+[.3,50,99.7][Math.floor(i%9/3)]+'%"></figure>'
+const art=i=>'<figure role="img" aria-label="'+['咖啡馆开门','手机响了','老板群','妈妈的消息','收银台','交易所停提','家里来电','行情下跌','陌生短信','进货的钱','失衡的硬币','客服来电','王阿姨和妈妈','柜台排队','匿名来电','反诈中心','妈妈在等','临近中午','妈妈来送汤','趴在桌上的林晚','陪着妈妈','门前歇脚','落下的卷帘门','房租信封','猫和咖啡','窗外的列车','打电话'][i]+'" style="background-image:url('+Math.floor(i/9)+'.webp);background-position:'+([.2,50,99.8][i%3])+'% '+[.3,50,99.7][Math.floor(i%9/3)]+'%"></figure>'
 const pair=(a,b)=>'<div class="pair"><span>'+a+'</span><span>'+b+'</span></div>'
 const btn=(a,f)=>'<button class="go" onclick="'+f+'">'+a+'</button>'
 const head=()=>'<header><span>Q-DAY　'+S.t+'</span><button onclick="ledger()">我的手账　≡</button></header>'
