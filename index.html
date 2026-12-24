@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Q-DAY · 十二点以前</title>
 <style>
-@font-face{font-family:ink;src:url(hand.woff2);font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF,U+2010-202F}
+@font-face{font-family:ink;src:url(hand.woff2?cards=1);font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF,U+2010-202F}
 :root{--blue:#193559;--red:#aa3c25;--paper:#fff1df;--line:#a59f95}
 *{box-sizing:border-box}body{margin:0;color:var(--blue);background:#d7dfe5;font:20px/1.42 ink,KaiTi,serif;overflow-wrap:anywhere}
 main,dialog{margin:auto;width:min(100%,480px);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='135' height='135'%3E%3Cfilter id='t'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.095' filter='url(%23t)' d='M0 0h135v135H0z'/%3E%3C/svg%3E");min-height:100svh;box-shadow:0 0 45px #18335521}
@@ -43,6 +43,11 @@ main .moment{background-image:url(noon.webp);background-size:304% 203%;aspect-ra
 .end .summary{align-self:center;color:var(--red);margin-bottom:18px}.end h1,.end section>p:first-of-type{text-align:center}.end h1{font-size:33px}
 .choices button:nth-child(2) .trade[style*="41%"]{background-image:url(items.webp);background-position:100% 0!important;background-size:300% 300%;aspect-ratio:1.1}
 @media(max-aspect-ratio:1/2){.video section,.end section{padding-top:3vh}}
+
+#typecard{margin:0 -3% 32px;padding-top:12px;scroll-margin-top:5px}
+#typepic{display:block;width:100%;aspect-ratio:5/7;box-shadow:0 2px 10px #644c2426;outline:1px solid #cabea7}
+#savecat:not([hidden]){display:block;text-align:center;color:var(--red);text-decoration:underline;text-underline-offset:7px;padding:17px 0 10px}
+#typecard details{margin:0 4%;font-size:17px}#typecard summary{text-align:center}#balance{border-top:1px solid var(--line);padding-top:22px}
 </style><body><main id="view"></main><dialog id="book"></dialog><div id="banners" hidden></div><script>
 const $=s=>document.querySelector(s),view=$('#view'),book=$('#book'),ic=()=>'',tok=()=>'';
 const usd=n=>(n<-.5?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US')
@@ -200,7 +205,7 @@ let S,timers=[]
 const later=(f,ms)=>{let t=setTimeout(f,ms);timers.push(t);return t}
 function init(){
  timers.forEach(clearTimeout);timers=[]
- S={i:-1,t:'08:46',price:2400,peg:1,eth:8,safe:false,lost:0,wait:false,usdq:5000,ex:12000,bank:3000,mom:'?',momEth:3,busy:false,queue:0,posted:false,scams:[],dodged:0,promise:false,defer:false,ghost:false,rent:null,batt:86,hist:[],done:0,qv:0,cash:0,frozen:0,lent:0,leaks:[],tries:0,seen:{},
+ S={i:-1,t:'08:46',price:2400,peg:1,eth:8,safe:false,lost:0,wait:false,usdq:5000,ex:12000,bank:3000,mom:'?',momEth:3,busy:false,queue:0,posted:false,scams:[],dodged:0,promise:false,defer:false,ghost:false,rent:null,batt:86,hist:[],answers:{},done:0,qv:0,cash:0,frozen:0,lent:0,leaks:[],tries:0,seen:{},
   chats:{mom:[{day:'昨天 20:14'},{them:'周末回来吃饭吗？给你炖了汤'},{me:'回！'},{them:'好嘞😊'}],zhou:[{day:'昨天 22:30'},{them:'明天中午记得房租的事哈'},{me:'记着呢'}],nova:[]},
   unread:{},badge:{},news:[],act:0,scr:'intro',last:{},late:0,rebound:Math.random()<.5,pegBack:Math.random()<.5,otcReal:Math.random()<.5,zlReal:Math.random()<.5,wangOK:Math.random()<.5}
  for(let k in PEOPLE)S.chats[k]=S.chats[k]||[]
@@ -251,7 +256,7 @@ function portrait(i){return '<figure class="moment" role="img" aria-label="'+['�
 function choose(j){
  if(S.done)return;S.done=1
  let n=S.node,c=S.options[j],w=n.who,label=w?c[0]:c[1],v=value(),out=''
- S.hist.push([S.t,label]);if(w){let l=S.chats[w];l.push(c[2]?{sys:label}:{me:label});let replies=c[1]();l.push(...replies);out='<div class="who mine">'+(c[2]?'我的操作':'我')+'</div><div class="me">'+label+'</div><div class="who">'+PEOPLE[w][0]+'</div>'+replies.map(msg).join('')}
+ S.answers[S.i]=j;S.hist.push([S.t,label]);if(w){let l=S.chats[w];l.push(c[2]?{sys:label}:{me:label});let replies=c[1]();l.push(...replies);out='<div class="who mine">'+(c[2]?'我的操作':'我')+'</div><div class="me">'+label+'</div><div class="who">'+PEOPLE[w][0]+'</div>'+replies.map(msg).join('')}
  else{let [tone,title,desc]=c[3]();out='<div class="who">'+label+'</div><h2>'+title+'</h2><p>'+desc+'</p>'}
  if(S.i===2&&j===0)return page(head()+portrait(0)+'<section class="center"><h2>“晚晚，绿勾出来了！”</h2><p>视频通话 18 分钟。手机又响了 11 次。</p>'+btn('继续　→','nextNode()')+'</section>','video')
  let delta=value()-v
@@ -264,6 +269,59 @@ function ledger(){
  book.innerHTML='<header>林晚的手账 <button onclick="book.close()">收起　×</button></header>'+art(24)+'<section><h2>总资产　'+usd(value())+'</h2>'+pair('银行卡',usd(S.bank))+pair('交易所',usd(S.ex))+pair(eth(S.eth),usd(S.eth*S.price))+pair(Math.round(S.usdq).toLocaleString('en-US')+' USDQ',usd(S.usdq*S.peg))+[['店内现金',S.cash],['银行审核中',S.frozen],['已借出',S.lent],['QSafe',S.qv],['另欠老刘',S.debt]].map(([a,b])=>b?pair(a,usd(b)):'').join('')+'<details><summary>钱包与行情</summary>'+vcard()+assets()+'</details><details><summary>快讯</summary>'+S.news.map(([a,b])=>'<p><small>'+a+'</small>'+b+'</p>').join('')+'</details><details><summary>消息记录</summary>'+Object.entries(S.chats).filter(([k,l])=>l.length).map(([k,l])=>'<details><summary>'+PEOPLE[k][0]+'</summary>'+l.map(msg).join('')+'</details>').join('')+'</details><details><summary>今天的选择</summary>'+historyList()+'</details><details><summary>咖啡馆备忘录</summary>'+art(9)+'<p>妈妈的钱包备份放在家里床头柜的抽屉里。收银台还是去年的地址。</p><p>中午交房租 $6,000，下午两点新豆子到货。晚上回家吃饭。</p><p>'+(S.shopLost?'旧地址收的 $240 被转走了。':S.shopMiss?'暂停收币，上午少做了约 $180 生意。':'店里可以刷卡或收现金。')+'</p></details><details><summary>相册</summary>'+art(24)+art(25)+(S.leaks.includes('group')?'<p>钱包截图已发到老板群。</p>':'')+'</details></section>'
  book.showModal();book.scrollTop=0
 }
+const cats=[
+ ['窗台观风猫','风吹得再响，你也有自己的节奏。','有些事等得起，有些电话最好现在打。'],
+ ['围裙掌柜猫','你惦记的是，明天还能不能开门。','忙着把账算平时，别忘了听完那句求助。'],
+ ['围巾暖炉猫','天塌下来，你先问身边的人冷不冷。','想帮人时，先问一句对面是谁。'],
+ ['飞车救场猫','电话还没挂，你已经在路上了。','踩下踏板前，再看一眼地址。'],
+ ['放大镜侦探猫','别人说得越急，你越想找第二个证人。','线索还能再找，午休可别也搭进去。'],
+ ['铁算盘猫','你喜欢把每个问号都算成确定的数。','有时候，一句“我陪你”比算清楚更管用。'],
+ ['热线接线猫','你能听出电话里的破绽，也听得出慌张。','替所有人接住消息，也给自己留一点时间。'],
+ ['全能店长猫','你一手接住求助，一手守着店门。','钥匙不用全挂在自己身上，也能分人一把。']
+]
+function personality(a){
+ const verify=[a[7]===0,a[10]===1,a[13]===0],care=[a[1]===2,a[2]===0,a[15]===0]
+ const v=verify.filter(Boolean).length>=2,h=care.filter(Boolean).length>=2,c=(a[0]!==2&&a[6]===0)||a[9]<2
+ const id=4*Number(v)+2*Number(h)+Number(c)
+ let rows=[
+ [ '10:00',['你打给银行，核实了那条短信','你按短信里的链接做了验证','你删掉了那条银行短信'][a[7]] ],
+ [ '10:37',['你接受了客服发来的验证','你先给交易所打了电话','你拉黑了自称客服的人'][a[10]] ],
+ [ '11:12',['你拨回小周原来的号码','你选择按新号码的要求转账','你没回复那个陌生号码'][a[13]] ]]
+ let people=[['08:55',['你把钱包截图发给了老板群','你给老板群写了操作步骤','你开视频一步步教老刘'][a[1]]],['09:05',['你陪妈妈打了十八分钟视频','你约好中午再去帮妈妈','你让妈妈照着链接操作'][a[2]]],['11:32',a[15]===0?'你答应晚上回家':'你跟妈妈说忙完再聊']]
+ const money=a[0]!==2&&a[6]===0?['09:43','你卖了一半 ETH，转进银行']:['10:21',['你把 USDQ 全卖了，转到银行','你卖掉了一半 USDQ','你留下 USDQ，等它涨回来'][a[9]]]
+ return {id,tags:[v?'回拨核实':'当场判断',h?'陪人处理':'留点时间',c?'先换现金':'暂留手里'],rows:[people[care[1]===h?1:0],rows[verify[2]===v?2:0],money].sort((x,y)=>x[0].localeCompare(y[0]))}
+}
+function cardHTML(){
+ const {id,rows,tags}=personality(S.answers)
+ return '<article id="typecard"><img id="typepic" alt="'+cats[id][0]+'。'+tags.join('，')+'。'+rows.map(x=>x.join(' ')).join('。')+'"><a id="savecat" hidden download="Q-DAY-'+cats[id][0]+'.png">保存我的人格卡　↓</a><details><summary>我是怎么变成这只猫的？</summary><p>银行短信、交易所客服和陌生来电，三次里至少两次主动回拨，就算「回拨核实」。</p><p>视频教老刘、陪妈妈升级、答应晚上回家，做了至少两件，就算「陪人处理」。</p><p>两次行情下跌时，卖过 ETH 或 USDQ 换到银行卡，就算「先换现金」。</p><p>三个习惯组合成八只猫，只看这局的选择，不按赚赔打分。</p></details></article>'
+}
+async function drawCat(){
+ const el=$('#typepic'),link=$('#savecat'),{id,rows,tags}=personality(S.answers),[name,line,note]=cats[id]
+ let pic=new Image
+ try{
+ if(!window.catPortrait)await new Promise((ok,no)=>{let tag=document.createElement('script');tag.onload=ok;tag.onerror=no;tag.src='portrait.js';document.head.append(tag)});pic.src=window.catPortrait;await Promise.all([pic.decode(),document.fonts.load('48px ink',name)])
+ const cn=document.createElement('canvas');cn.width=1080;cn.height=1512
+ const ctx=cn.getContext('2d'),navy='#193960',red='#ae4025',paper='#fff1df'
+ ctx.scale(2,2);ctx.fillStyle=paper;ctx.fillRect(0,0,540,756)
+ const text=(t,x,y,size,color=navy,align='center',face='ink, Cambria, Georgia, serif',max=470)=>{ctx.fillStyle=color;ctx.font=size+'px '+face;ctx.textAlign=align;ctx.fillText(t,x,y,max)}
+ const rule=(y,dash=[])=>{ctx.setLineDash(dash);ctx.strokeStyle='#687990';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(34,y);ctx.lineTo(506,y);ctx.stroke()}
+ text('Q-DAY',34,48,25,navy,'left','Georgia,serif');text('十二点以前   /   危机人格卡',505,47,19,navy,'right')
+ rule(65)
+ let w=pic.width/4,h=pic.height/2
+ ctx.save();ctx.globalCompositeOperation='darken';ctx.drawImage(pic,id%4*w,Math.floor(id/4)*h,w,h,138,77,264,264);ctx.restore()
+ text('NO. 0'+(id+1)+'   /   08',270,365,16,red)
+ text(name,270,424,53);text(tags.join('   ·   '),270,463,22,red)
+ text(line,270,505,24);rule(528,[4,5])
+ rows.forEach(([time,label],j)=>{text(time,51,563+j*37,21,red,'left');text(label,133,563+j*37,22,navy,'left','ink, Cambria, Georgia, serif',365)})
+ rule(662,[4,5]);text(note,270,702,21);text('这局的我   ·   游戏记录',270,736,15,'#566681')
+ if(!el.isConnected)return
+ link.href=el.src=cn.toDataURL('image/png');link.hidden=false
+ }catch(e){el.alt=name+' · '+line;console.error(e)}
+}
+
+
+
+
 function report(){
  S.t='12:00';S.scr='report';$('#banners').innerHTML=''
  let v=value(),d=v-39200
@@ -276,7 +334,7 @@ function report(){
  let more=[];if(S.otcEth)more.push('早上按 $2,300 卖掉了 8 ETH，现在 ETH 是 '+usd(S.price));if(S.dipEth)more.push('在交易所抄底了 '+eth(S.dipEth));if(S.missPrio)more.push('被你拉黑的“客服”其实是真的，错过了优先提现');if(S.debt)more.push('欠老刘 '+usd(S.debt));if(S.useCash)more.push('店里垫了 $1,800 进货钱，周四的豆子进不了');if(S.defer)more.push('陈叔说下个月起房租涨 5%');if(S.shopMiss)more.push('店里上午少做了约 $180 生意');if(S.late)more.push('花在核实、视频、排队上的时间：约 '+S.late*15+' 分钟');if(S.shopLost)more.push('店里收的 $240 被转走');if(S.lent)more.push('借给表哥 '+usd(S.lent)+'，他说下周还');if(S.qv0)more.push('QSafe 币亏了 '+usd(S.qv0-S.qv));if(S.drain)more.push('没撤的授权被转走 '+Math.round(S.drain)+' USDQ');if(S.frozen)more.push(usd(S.frozen)+' 还在银行审核');if(S.cash)more.push('店里放着 '+usd(S.cash)+' 现金');if(S.shot)more.push('新助记词的截图还在相册里')
  let medal=good===4?[ic('shield',2.2),'冷静的守门人','钱、家人和咖啡馆，你都护住了。','','#0e6b5e']:S.scams.length?[ic('warn',2.2),'差点被钓走','最大的损失不是量子计算机造成的。','','#c4402f']:S.mom!=='safe'&&good>=2?[ic('info',2.2),'顾此失彼','自己的钱保住了，妈妈那边慢了一步。','','#9a6a14']:good>=2?[ic('check',2.4),'惊险过关','有损失，但这个上午你撑住了。','','#2d4a44']:[ic('clock',2.2),'漫长的一天','明天还有很多事要收拾。','','#6f6b64']
 let ending=['冷静的守门人','差点被钓走','顾此失彼','惊险过关','漫长的一天'].indexOf(medal[1])
- if(S.otcEth&&!S.lost)q[3]='旧钱包里的 ETH 已换成 USDQ，没有被盗';if(S.mom==='late'&&!S.momMoved&&S.momEth<3)fam[3]='还剩 '+S.momEth+' ETH，钱包仍未迁移';if(S.scams.length)medal[1]='被骗的那个上午';page(head()+portrait(1+ending)+'<section><h1>'+medal[1]+'</h1><p>'+medal[2]+'</p><button class="summary" onclick="this.nextElementSibling.scrollIntoView()">查看结算　↓</button><div id="balance"></div>'+pair('中午总资产',usd(v))+pair('比早上',sgn(d))+[rent,fam,q,sec].map(x=>'<div class="stack"><h3>'+x[2]+'</h3><p>'+x[3]+'</p></div>').join('')+(more.length?'<details open><summary>这个上午还发生了什么</summary>'+more.map(x=>'<p>'+x+'</p>').join('')+'</details>':'')+'<details><summary>回看我的选择</summary>'+historyList()+'</details>'+btn('再过一次这个上午　↺','init()')+'</section>','end')
+ if(S.otcEth&&!S.lost)q[3]='旧钱包里的 ETH 已换成 USDQ，没有被盗';if(S.mom==='late'&&!S.momMoved&&S.momEth<3)fam[3]='还剩 '+S.momEth+' ETH，钱包仍未迁移';if(S.scams.length)medal[1]='被骗的那个上午';page(head()+portrait(1+ending)+'<section><h1>'+medal[1]+'</h1><p>'+medal[2]+'</p><button class="summary" onclick="this.nextElementSibling.scrollIntoView()">看看我的危机人格　↓</button>'+cardHTML()+'<div id="balance"><h2>中午结算</h2></div>'+pair('中午总资产',usd(v))+pair('比早上',sgn(d))+[rent,fam,q,sec].map(x=>'<div class="stack"><h3>'+x[2]+'</h3><p>'+x[3]+'</p></div>').join('')+(more.length?'<details open><summary>这个上午还发生了什么</summary>'+more.map(x=>'<p>'+x+'</p>').join('')+'</details>':'')+'<details><summary>回看我的选择</summary>'+historyList()+'</details>'+btn('再过一次这个上午　↺','init()')+'</section>','end');drawCat()
 }
 init()
 </script></body></html>
