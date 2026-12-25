@@ -38,7 +38,7 @@ const seasonPts=()=>S.led.reduce((a,l)=>a+(l.s&&!l.wait?l.p:0),0);
 const sTasks=()=>TASKS.filter(t=>t.s&&!t.lock);
 let toastT;
 const toast=h=>{const e=$('toast');e.innerHTML=h;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)};
-const isDone=t=>t.rep?(S.cnt[t.k]||0)>=t.rep:!!S.done[t.k];
+const isDone=t=>t.cap?t.earned>=t.cap:t.rep?(S.cnt[t.k]||0)>=t.rep:!!S.done[t.k];
 function give(t,label){
  const msgs=[`<b>+${t.p}</b> ${esc(label||t.n)}`];
  S.led.unshift({task:t.k,t:label||t.n,p:t.p,at:now(),s:t.s});
@@ -89,6 +89,7 @@ function detail(i){
 const modal=$('modal'),game='https://deration55.github.io/q-day/'
 function popup(title,html){modal.innerHTML='<div class="pair"><h2>'+title+'</h2><button class="close" aria-label="关闭" onclick="modal.close()">×</button></div>'+html;modal.showModal();modal.scrollTop=0}
 function row(t){
+if(t.cap)return `<div class="row">${symbol(t.k)}<div class="info"><strong>${t.n}</strong>${t.r?'<small>'+t.r+'</small>':''}</div><b class="points">+${t.cap}</b><button class="go" data-progress="${copyNames.indexOf(t.n)}" ${isDone(t)?"disabled":""}>${isDone(t)?"✓ 已完成":"查看进度"}</button></div>`
 let k=t.k,done=isDone(t),wait=S.wait[k],before=t.req&&!S.done.qplay,txt=done?'✓ 已完成':wait?'审核中':before?'先通关':({qplay:'去玩',qend:'再玩一次',qshare:'去分享',qwhy:'写理由',quiz:'去答题'})[k]||'去完成'
 return `<div class="row">${symbol(k==='qwhy'?'pub':k)}<div class="info"><strong>${t.n}${t.need?"　"+(S.cnt[k]||0)+"/3":""}</strong><small>${t.r}${t.need?'':t.rep?' · '+(S.cnt[k]||0)+'/'+t.rep:''}</small></div><b class="points">+${t.p}</b><button class="go ${!done&&k==='qplay'?'primary':''}" data-task="${k}" ${done||wait||before?'disabled':''}>${txt}</button></div>`}
 const events=[
@@ -138,40 +139,17 @@ if(S.copy&&S.copyVersion!==3){
 }
 const amount13=w=>(w/240000).toLocaleString('zh-CN',{maximumFractionDigits:2})
 const hours13=m=>(m/100)+' 小时'
-function copyPanel(){
+Object.assign(paths,{deal:'M3 17l6-6 4 4 8-10m-7 0h7v7',volume:'M4 20v-6h3v6zm7 0V9h3v11zm7 0V4h3v16z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2'})
+function copyTasks(){
  const {minutes,weight,points}=score13(S.rows13||[])
- return `<section class="running"><div class="line"><strong>实盘跟单积分</strong><button class="plain" data-calc>试算积分 →</button></div><small>每季重新累计，最多 350 分 · 模拟跟单另计</small>
-${copyNames.map((name,i)=>`<div class="meter"><div>${name}<small>${[points[0]?'已成交':'首次成交 +50',amount13(weight)+' USDT·天 · 每满 100 加 5 分',hours13(minutes)+' · 每满 24 小时加 0.5 分'][i]}</small></div><b>${points[i]} / ${[50,250,50][i]} 分</b></div>`).join('')}
-${S.legacy13?'<small>旧试算只记录成交额，无法还原持仓。首单和时长已重算，加权跟单量从新时段开始。</small>':''}</section>`
+ return copyNames.map((n,i)=>({n,k:['deal','volume','clock'][i],cap:[50,250,50][i],earned:points[i],
+ r:['','每满 100 USDT·天 · 上限 250 分','每满 24 小时 · 上限 50 分'][i],
+ progress:[points[0]?'已成交':'尚未成交',amount13(weight)+' USDT·天',hours13(minutes)][i]}))
 }
-function calc10(){
- const rows=S.rows13||[],prior=score13(rows)
- popup('跟单积分试算',`<small>仅演示，不发起交易。按时间顺序添加不重叠的时段，本金变化时另起一段。</small>
- <div id="segments"></div><button id="plus13" class="more">＋ 再加一段</button>
- <p id="preview" aria-live="polite"></p><small>加权跟单量 = 各段实际占用本金 × 小时 ÷ 24 后求和。每满 100 USDT·天加 5 分，最多 250 分。不乘杠杆，不重复计算同一笔本金。暂停不计，多策略同时运行只计一份时长。</small>
- <button id="apply10" class="green">模拟入账</button>`)
- let pending=[]
- const update=()=>{
- let valid=true;pending=[]
- for(const row of $('segments').children){
- const [a,b]=row.querySelectorAll('input'),n=a.valueAsNumber,h=b.valueAsNumber
- if(!a.checkValidity()||!b.checkValidity()||n<=0||h<=0||!Number.isFinite(n+h)){valid=false;break}
- pending.push([Math.round(n*100),Math.round(h*100)])
- }
- const result=score13([...rows,...pending]),delta=result.points.map((p,i)=>p-prior.points[i]),sum=delta.reduce((a,b)=>a+b,0)
- $('preview').textContent=valid?'本季累计 '+amount13(result.weight)+' USDT·天，'+hours13(result.minutes)+'。本次新增 '+sum+' 分（首单 '+delta[0]+'，跟单量 '+delta[1]+'，时长 '+delta[2]+'）。':'请输入实际本金和时长，均须大于 0，最多两位小数。'
- $('apply10').disabled=!valid
- $('apply10').textContent=sum?'模拟入账　+'+sum+' 分':'保存本段进度'
- $('apply10').onclick=()=>{if(!valid||!modal.open)return;S.rows13=[...rows,...pending];S.copyVersion=3;delta.forEach((p,i)=>{if(p)S.led.unshift({t:copyNames[i]+'（演示）',p,at:now(),s:1})});modal.close();render();toast(sum?'跟单积分 +'+sum:'时段已保存，未满部分继续累计')}
- }
- function add(){
- let el=document.createElement('div');el.className='period'
- el.innerHTML='<label>本金（USDT）<input type="number" required min="0.01" max="1000000" step="0.01" inputmode="decimal" placeholder="例如 500"></label><label>时长（小时）<input type="number" required min="0.01" max="10000" step="0.01" inputmode="decimal" placeholder="例如 24"></label>'+(pending.length||$('segments').children.length?'<button aria-label="移除时段">×</button>':'')
- $('segments').append(el);el.oninput=update;if(el.lastChild.tagName==='BUTTON')el.lastChild.onclick=()=>{el.remove();update()};update()
- }
- $('plus13').onclick=add;add()
+function copyDetail(i){
+ const t=copyTasks()[i]
+ popup(t.n,'<p>本季进度　'+t.progress+'</p><p>已获得 '+t.earned+' / '+t.cap+' 分</p><p>'+['每季首次实盘跟单成交后获得 50 分。','实盘跟单本金乘以持有天数，分段累加。每满 100 USDT·天获得 5 分。','实盘有效跟单时间累计每满 24 小时获得 0.5 分。'][i]+'</p><small>每季重新累计，模拟跟单另计。演示页未接入真实交易。</small>')
 }
-
 function ledger17(){
  let html=S.led.map(l=>'<div class="entry17"><div>'+esc(l.t)+'<small>'+esc(l.at)+' · '+(l.task==='qplay'||l.task==='qend'||l.task==='qshare'||l.task==='qwhy'||l.task==='quiz'||l.k==='qwhy'||l.t==='已结束的赛季活动（演示）'?'赛季任务':'常规任务')+'</small></div><b>'+(l.wait?'审核中':'+'+l.p)+'</b></div>').join('')
  if(modal.open&&$('entries17')){$('entries17').innerHTML=html;return}
@@ -179,13 +157,13 @@ function ledger17(){
 }
 function render(){
 save7();
-let d=S.done.qplay,m=IDS.find(i=>i.k===S.main),reg=TASKS.filter(t=>!t.s),st=missions(current),tab=S.tab
+let d=S.done.qplay,m=IDS.find(i=>i.k===S.main),reg=copyTasks().concat(TASKS.filter(t=>!t.s)),st=missions(current),tab=S.tab
 $('app').innerHTML=`<header><img src="logo.svg" alt="Mogo" class="mobile"><h1>积分</h1><button class="more" data-help>积分规则　?</button></header>
 <div class="columns"><div class="work17">
 <div class="types17" role="group" aria-label="任务类型">${[['s','赛季任务'],['r','常规任务']].map(([k,n])=>`<button aria-pressed="${tab===k}" data-tab="${k}">${n}</button>`).join('')}</div>
 ${tab==='s'?season():''}
-<section class="paper list17"><div class="line"><h2>${tab==='s'?events[current][0]+' 任务':'长期开放'}</h2><small>${tab==='s'?st.filter(isDone).length+' / '+st.length+' 已完成':reg.filter(isDone).length+' / '+reg.length+' 已完成'}</small></div>
-${tab==='r'?copyPanel():''}${(tab==='s'?st:reg).map(row).join('')}</section></div>
+<section class="paper list17"><div class="line"><h2>${tab==='s'?events[current][0]+' 任务' :''}</h2><small>${tab==='s'?st.filter(isDone).length+' / '+st.length+' 已完成':reg.filter(isDone).length+' / '+reg.length+' 已完成'}</small></div>
+${(tab==='s'?st:reg).map(row).join('')}</section></div>
 <aside class="side"><div class="paper"><div class="balance"><div class="line"><h2>我的积分</h2><button class="more" data-ledger>积分明细 ↗</button></div><div class="stats"><div class="sum">${total()}</div><small>本季 ${seasonPts()} 分</small></div>
 </div><div class="profile17"><button class="ident split" data-ids>${symbol(m?({exp:'qplay',fol:'sim',aut:'pub',com:'inv'})[m.k]:'inv')}<div class="info">${m?'展示中 · '+m.n:'我的身份'}<small>已获得 ${S.ids.length}/4 · 可并存</small></div>›</button><div class="roles">${IDS.map(i=>`<button data-ids class="${S.ids.includes(i.k)?'got':''}">${S.main===i.k?'✓ ':''}${i.n}</button>`).join('')}</div></div>
 <div class="collect split"><div class="line"><h2>我的徽章</h2><button class="more" data-all>全部徽章 ${S.badges.length}/9 ›</button></div><div class="medals">${[...S.badges.slice(-2),...BADGES.filter(b=>!S.badges.includes(b.k)).slice(0,Math.max(1,3-S.badges.length)).map(b=>b.k)].filter(Boolean).map(k=>{let i=BADGES.findIndex(b=>b.k===k);return medal(BADGES[i],i)}).join('')}</div></div></div></aside></div>
@@ -201,7 +179,7 @@ let play=k==='qplay'||k==='qend',write=k==='qwhy'||k==='post'
 popup(t.n,'<p>'+t.r+'</p>'+(play?'<a class="dark" href="'+game+'" target="_blank" rel="noopener">打开 Q-DAY ↗</a><p>游戏在新窗口打开。预览没有连接游戏账号，返回后可以模拟结算。</p>':k==='qshare'?'<img src="cat.webp" alt="示例卡">':write?'<textarea maxlength="250" rows="4" placeholder="'+(k==='qwhy'?'你在哪一刻开始怀疑小周？':'写下你的观点')+'"></textarea>':'')+'<small>只在本页演示，不发帖、不交易、不验证外部账号。</small><button class="green" data-confirm="'+k+'">'+(play?k==='qend'?'模拟新结局':'模拟通关':write?'模拟送审':k==='qshare'?'模拟好友已打开':'模拟完成')+(k==='qend'&&S.cnt.qend===1?'　2/3':'　+'+t.p+' 分')+'</button>')}
 document.addEventListener('click',e=>{
 const b=e.target.closest('button');if(!b)return;let a=b.dataset
-if('calc'in a)calc10();if('ledger'in a)ledger17();if(a.tab){S.tab=a.tab;render();document.querySelector('[data-tab='+a.tab+']').focus({preventScroll:true})}
+if('progress'in a)copyDetail(+a.progress);if('ledger'in a)ledger17();if(a.tab){S.tab=a.tab;render();document.querySelector('[data-tab='+a.tab+']').focus({preventScroll:true})}
 if(a.task)start(a.task)
 if(a.confirm){let input=modal.querySelector('textarea');if(input&&!input.value.trim()){input.focus();input.placeholder='先写下你的想法';return}modal.close();act(a.confirm)}
 if(a.event!==undefined&&live[+a.event])choose(+a.event)
@@ -210,7 +188,7 @@ if(a.choice!==undefined)answer7(+a.choice)
 if('all'in a)album();if(a.b!==undefined)detail(+a.b)
 if('ids'in a)popup('展示身份','<p>可以同时拥有多个身份，选择一个展示。</p>'+IDS.map(i=>`<button class="ident" data-pick="${i.k}" ${S.ids.includes(i.k)?'':'disabled'}><div class="info">${i.n}<small>${i.how}</small></div>${S.main===i.k?'展示中':S.ids.includes(i.k)?'选择':'未解锁'}</button>`).join(''))
 if(a.pick){S.main=a.pick;modal.close();render()}
-if('help'in a)popup('积分规则','<p>跟单积分在常规任务里按赛季累计，试算分值为示例。常规任务长期开放，赛季任务随主题更换。每项奖励按任务说明发放，审核中的积分暂不计入总分。</p><p>每款游戏首次通关得 50 分。Q-DAY 集齐三个不同结局另得 50 分，分享卡片被打开得 30 分。完成问答得 30 分。完成本季全部已上线任务，获得赛季纪念徽章。</p><p>身份可以同时拥有，没有等级。预览在本浏览器保存任务和答题进度。审核中的提交不跨刷新保存，Q-DAY 只记录模拟结算。</p>')
+if('help'in a)popup('积分规则','<p>跟单积分在常规任务里按赛季累计，每季最多 350 分，模拟跟单另计。常规任务长期开放，赛季任务随主题更换。每项奖励按任务说明发放，审核中的积分暂不计入总分。</p><p>每款游戏首次通关得 50 分。Q-DAY 集齐三个不同结局另得 50 分，分享卡片被打开得 30 分。完成问答得 30 分。完成本季全部已上线任务，获得赛季纪念徽章。</p><p>身份可以同时拥有，没有等级。预览在本浏览器保存任务和答题进度。审核中的提交不跨刷新保存，Q-DAY 只记录模拟结算。</p>')
 if('reset'in a){epoch++;current=0;S=init();render();toast('演示已重置');scrollTo(0,0)}
 })
 render()
