@@ -98,8 +98,8 @@ const events=[
 const live=events.filter(e=>e[1]),key7='mogo-S01-v3'
 let current=0,canSave=true
 const missions=i=>sTasks().filter(t=>i?t.k===events[i][1]:t.k.startsWith('q')&&t.k!=='quiz')
-function save7(){S.noWallet13=true;try{localStorage.setItem(key7,JSON.stringify({...S,tab:'s',wait:{},led:S.led.filter(l=>!l.wait)}))}catch{canSave=false}}
-try{let old=JSON.parse(localStorage.getItem(key7));if(old?.done&&old.led)S=old;for(const l of S.led){if(l.task==='wallet'){delete l.task;l.t='已结束的赛季活动（演示）'}if(l.task){l.p=prize(l.task);if(l.task==='sim')l.t='完成第一笔模拟跟单'}}if(!S.noWallet13){S.recent=(S.recent||[]).filter(i=>i!==1).map(i=>i===2?1:i);delete S.done.wallet;if(S.steps)delete S.steps.wallet;if(sTasks().every(isDone)&&!S.badges.includes('s1'))S.badges.push('s1');S.noWallet13=true}current=(S.recent||[]).find(i=>live[i]&&!S.done[events[i][1]])??0}catch{canSave=false}
+function save7(){S.noWallet13=true;try{localStorage.setItem(key7,JSON.stringify({...S,wait:{},led:S.led.filter(l=>!l.wait)}))}catch{canSave=false}}
+try{let old=JSON.parse(localStorage.getItem(key7));if(old?.done&&old.led)S=old;if(S.tab!=='r')S.tab='s';for(const l of S.led){if(l.task==='wallet'){delete l.task;l.t='已结束的赛季活动（演示）'}if(l.task){l.p=prize(l.task);if(l.task==='sim')l.t='完成第一笔模拟跟单'}}if(!S.noWallet13){S.recent=(S.recent||[]).filter(i=>i!==1).map(i=>i===2?1:i);delete S.done.wallet;if(S.steps)delete S.steps.wallet;if(sTasks().every(isDone)&&!S.badges.includes('s1'))S.badges.push('s1');S.noWallet13=true}current=(S.recent||[]).find(i=>live[i]&&!S.done[events[i][1]])??0}catch{canSave=false}
 function remember(i){S.recent=[i,...(S.recent||[]).filter(n=>n!==i)];save7()}
 function choose(i){modal.close();current=i;S.tab='s';remember(i);render()}
 function prize(k){return TASKS.find(t=>t.k===k).p}
@@ -140,7 +140,7 @@ const amount13=w=>(w/240000).toLocaleString('zh-CN',{maximumFractionDigits:2})
 const hours13=m=>(m/100)+' 小时'
 function copyPanel(){
  const {minutes,weight,points}=score13(S.rows13||[])
- return `<section class="running"><div class="line"><strong>实盘跟单积分</strong><button class="plain" data-calc>试算积分 →</button></div><small>本季最多 350 分 · 模拟跟单另计</small>
+ return `<section class="running"><div class="line"><strong>实盘跟单积分</strong><button class="plain" data-calc>试算积分 →</button></div><small>每季重新累计，最多 350 分 · 模拟跟单另计</small>
 ${copyNames.map((name,i)=>`<div class="meter"><div>${name}<small>${[points[0]?'已成交':'首次成交 +50',amount13(weight)+' USDT·天 · 每满 100 加 5 分',hours13(minutes)+' · 每满 24 小时加 0.5 分'][i]}</small></div><b>${points[i]} / ${[50,250,50][i]} 分</b></div>`).join('')}
 ${S.legacy13?'<small>旧试算只记录成交额，无法还原持仓。首单和时长已重算，加权跟单量从新时段开始。</small>':''}</section>`
 }
@@ -172,29 +172,36 @@ function calc10(){
  $('plus13').onclick=add;add()
 }
 
+function ledger17(){
+ let html=S.led.map(l=>'<div class="entry17"><div>'+esc(l.t)+'<small>'+esc(l.at)+' · '+(l.task==='qplay'||l.task==='qend'||l.task==='qshare'||l.task==='qwhy'||l.task==='quiz'||l.k==='qwhy'||l.t==='已结束的赛季活动（演示）'?'赛季任务':'常规任务')+'</small></div><b>'+(l.wait?'审核中':'+'+l.p)+'</b></div>').join('')
+ if(modal.open&&$('entries17')){$('entries17').innerHTML=html;return}
+ popup('积分明细','<div id="entries17">'+html+'</div>')
+}
 function render(){
 save7();
 let d=S.done.qplay,m=IDS.find(i=>i.k===S.main),reg=TASKS.filter(t=>!t.s),st=missions(current),tab=S.tab
 $('app').innerHTML=`<header><img src="logo.svg" alt="Mogo" class="mobile"><h1>积分</h1><button class="more" data-help>积分规则　?</button></header>
-${season()}<div class="columns"><section class="paper"><div class="tabs">${[['s','赛季任务',st],['r','常规任务',reg],['l','积分明细']].map(([k,n,ls])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${n}${ls?'<span>'+ls.filter(isDone).length+'/'+ls.length+'</span>':''}</button>`).join('')}</div>
-${tab==='r'?copyPanel():''}${tab==='l'?S.led.map(l=>`<div class="row"><div class="info">${esc(l.t)}<small>${l.at} · ${l.s?'赛季':'常规'}</small></div><b>${l.wait?'审核中':'+'+l.p}</b></div>`).join(''):(tab==='s'?st:reg).map(row).join('')}
-</section>
-<aside class="side"><div class="paper"><div class="balance"><div class="line"><h2>我的积分</h2><button class="more" data-tab="l">明细 ↗</button></div><div class="stats"><div class="sum">${total()}</div><small>本季 ${seasonPts()} 分</small></div>
-<button class="ident split" data-ids>${symbol(m?({exp:'qplay',fol:'sim',aut:'pub',com:'inv'})[m.k]:'inv')}<div class="info">${m?'展示中 · '+m.n:'我的身份'}<small>已获得 ${S.ids.length}/4 · 可并存</small></div>›</button><div class="roles">${IDS.map(i=>`<button data-ids class="${S.ids.includes(i.k)?'got':''}">${S.main===i.k?'✓ ':''}${i.n}</button>`).join('')}</div></div>
+<div class="columns"><div class="work17">
+<div class="types17" role="group" aria-label="任务类型">${[['s','赛季任务'],['r','常规任务']].map(([k,n])=>`<button aria-pressed="${tab===k}" data-tab="${k}">${n}</button>`).join('')}</div>
+${tab==='s'?season():''}
+<section class="paper list17"><div class="line"><h2>${tab==='s'?events[current][0]+' 任务':'长期开放'}</h2><small>${tab==='s'?st.filter(isDone).length+' / '+st.length+' 已完成':reg.filter(isDone).length+' / '+reg.length+' 已完成'}</small></div>
+${tab==='r'?copyPanel():''}${(tab==='s'?st:reg).map(row).join('')}</section></div>
+<aside class="side"><div class="paper"><div class="balance"><div class="line"><h2>我的积分</h2><button class="more" data-ledger>积分明细 ↗</button></div><div class="stats"><div class="sum">${total()}</div><small>本季 ${seasonPts()} 分</small></div>
+</div><div class="profile17"><button class="ident split" data-ids>${symbol(m?({exp:'qplay',fol:'sim',aut:'pub',com:'inv'})[m.k]:'inv')}<div class="info">${m?'展示中 · '+m.n:'我的身份'}<small>已获得 ${S.ids.length}/4 · 可并存</small></div>›</button><div class="roles">${IDS.map(i=>`<button data-ids class="${S.ids.includes(i.k)?'got':''}">${S.main===i.k?'✓ ':''}${i.n}</button>`).join('')}</div></div>
 <div class="collect split"><div class="line"><h2>我的徽章</h2><button class="more" data-all>全部徽章 ${S.badges.length}/9 ›</button></div><div class="medals">${[...S.badges.slice(-2),...BADGES.filter(b=>!S.badges.includes(b.k)).slice(0,Math.max(1,3-S.badges.length)).map(b=>b.k)].filter(Boolean).map(k=>{let i=BADGES.findIndex(b=>b.k===k);return medal(BADGES[i],i)}).join('')}</div></div></div></aside></div>
 <div class="demo">交互演示 · 活动、积分和日期均为示例 · ${canSave?"进度保存在本浏览器":"关闭页面后进度不保留"}<button data-reset>重置演示</button></div>`
-align7()
+if(tab==='s')align7();if(modal.open&&$('entries17'))ledger17()
 }
 const quiz=[['Q-Day 的具体日期已经确定了吗？','尚未确定','已确定',0],['钱包余额刷新慢能证明发生了量子攻击吗？','可以','不能',1],['有人私信发来钱包升级链接，怎么办？','直接点开','在官方渠道核实',1],['客服索要助记词，能发给他吗？','不能','可以',0],['换一个更长的登录密码就能让钱包具备抗量子能力吗？','能','不能',1]]
 function start(k){
-if(k==='cat')return popup('全能店长猫 · 示例','<img src="cat.png" alt="全能店长猫人格卡"><a class="plain" href="cat.png" download="全能店长猫.png">保存示例卡</a>')
+if(k==='cat')return popup('全能店长猫 · 示例','<img src="cat.webp" alt="全能店长猫人格卡"><a class="plain" href="cat.png" download="全能店长猫.png">保存示例卡</a>')
 let t=TASKS.find(t=>t.k===k)
 if(k==='quiz')return question7(k);if(k==='qplay')remember(0)
 let play=k==='qplay'||k==='qend',write=k==='qwhy'||k==='post'
-popup(t.n,'<p>'+t.r+'</p>'+(play?'<a class="dark" href="'+game+'" target="_blank" rel="noopener">打开 Q-DAY ↗</a><p>游戏在新窗口打开。预览没有连接游戏账号，返回后可以模拟结算。</p>':k==='qshare'?'<img src="cat.png" alt="示例卡">':write?'<textarea maxlength="250" rows="4" placeholder="'+(k==='qwhy'?'你在哪一刻开始怀疑小周？':'写下你的观点')+'"></textarea>':'')+'<small>只在本页演示，不发帖、不交易、不验证外部账号。</small><button class="green" data-confirm="'+k+'">'+(play?k==='qend'?'模拟新结局':'模拟通关':write?'模拟送审':k==='qshare'?'模拟好友已打开':'模拟完成')+(k==='qend'&&S.cnt.qend===1?'　2/3':'　+'+t.p+' 分')+'</button>')}
+popup(t.n,'<p>'+t.r+'</p>'+(play?'<a class="dark" href="'+game+'" target="_blank" rel="noopener">打开 Q-DAY ↗</a><p>游戏在新窗口打开。预览没有连接游戏账号，返回后可以模拟结算。</p>':k==='qshare'?'<img src="cat.webp" alt="示例卡">':write?'<textarea maxlength="250" rows="4" placeholder="'+(k==='qwhy'?'你在哪一刻开始怀疑小周？':'写下你的观点')+'"></textarea>':'')+'<small>只在本页演示，不发帖、不交易、不验证外部账号。</small><button class="green" data-confirm="'+k+'">'+(play?k==='qend'?'模拟新结局':'模拟通关':write?'模拟送审':k==='qshare'?'模拟好友已打开':'模拟完成')+(k==='qend'&&S.cnt.qend===1?'　2/3':'　+'+t.p+' 分')+'</button>')}
 document.addEventListener('click',e=>{
 const b=e.target.closest('button');if(!b)return;let a=b.dataset
-if('calc'in a)calc10();if(a.tab){S.tab=a.tab;render();if(innerWidth<=780&&a.tab==='l')document.querySelector('.tabs').scrollIntoView()}
+if('calc'in a)calc10();if('ledger'in a)ledger17();if(a.tab){S.tab=a.tab;render();document.querySelector('[data-tab='+a.tab+']').focus({preventScroll:true})}
 if(a.task)start(a.task)
 if(a.confirm){let input=modal.querySelector('textarea');if(input&&!input.value.trim()){input.focus();input.placeholder='先写下你的想法';return}modal.close();act(a.confirm)}
 if(a.event!==undefined&&live[+a.event])choose(+a.event)
